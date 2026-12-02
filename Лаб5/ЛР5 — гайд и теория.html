@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Пошаговое выполние лабораторной № 5 в Cisco Packet Tracer и теория к защите. Группа 52, вариант 22.">
+<title>ЛР 5 · Настройка WLAN</title>
+<style>
+  :root {
+    color-scheme: light;
+    --paper:#f5f7f5; --white:#fff; --ink:#172824; --muted:#4c615b;
+    --line:#d6e1dc; --dark:#102d26; --dark-2:#194237; --accent:#256553;
+    --mint:#d8f5e6; --lime:#d5f57b; --amber:#fff3d1; --amber-line:#d9ab50;
+    --mono:"Cascadia Code",Consolas,monospace;
+    --sans:"Segoe UI",system-ui,sans-serif;
+  }
+  * { box-sizing:border-box }
+  html { scroll-padding-top:1rem }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.62 var(--sans) }
+  a { color:#1a614e; text-underline-offset:.2em }
+  a:hover { color:#092e22 }
+  :focus-visible { outline:3px solid #418a5a; outline-offset:4px }
+  button { font:inherit; cursor:pointer }
+  code,kbd { font-family:var(--mono); font-size:.89em; overflow-wrap:anywhere }
+  code { background:#eaf1ed; padding:.1em .34em; border-radius:.3em }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:.03em .3em; background:var(--white) }
+  .shell { max-width:1320px; margin:auto; padding:0 clamp(18px,4vw,64px) }
+  .hero { background:var(--dark); color:#f3f9f4; padding:42px 0 48px; border-bottom:5px solid var(--lime) }
+  .hero .shell { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(240px,.65fr); gap:clamp(20px,5vw,76px); align-items:end }
+  .eyebrow { font-size:.79rem; font-weight:720; letter-spacing:.105em; text-transform:uppercase; color:var(--lime); margin:0 0 14px }
+  h1,h2,h3,h4 { line-height:1.19; text-wrap:balance }
+  h1 { font-size:clamp(2.65rem,6vw,5.4rem); letter-spacing:-.063em; margin:0; max-width:11ch }
+  h2 { font-size:clamp(1.65rem,3vw,2.35rem); letter-spacing:-.044em; margin:0 0 .6em }
+  h3 { font-size:1.22rem; margin:1.45em 0 .5em; letter-spacing:-.018em }
+  h4 { font-size:1rem; margin:1.2em 0 .35em }
+  p { margin:.55em 0 .85em }
+  .hero p.intro { max-width:54ch; color:#ceded5; font-size:1.12rem; margin:18px 0 23px }
+  .hero-links { display:flex; flex-wrap:wrap; gap:9px }
+  .hero-links a { border-radius:7px; padding:8px 14px; font-weight:690; color:#f8fff6; border:1px solid #6c897b; text-decoration:none }
+  .hero-links a:first-child { background:var(--lime); color:var(--dark); border-color:var(--lime) }
+  .hero-links a:hover { border-color:var(--lime); text-decoration:underline }
+  .hero-data { margin:0; border-top:1px solid #6b8778 }
+  .hero-data div { display:grid; grid-template-columns:.8fr 1.2fr; gap:10px; align-items:baseline; padding:12px 0; border-bottom:1px solid #577568 }
+  .hero-data dt { color:#c0d1c7; font-size:.83rem }
+  .hero-data dd { margin:0; font-weight:650 }
+  .hero-data code { background:transparent; padding:0; color:#e2ffa2 }
+  .layout { display:grid; grid-template-columns:208px minmax(0,1fr); gap:clamp(25px,4vw,54px); padding-top:34px; padding-bottom:55px; align-items:start }
+  .side { position:sticky; top:24px }
+  .side h2 { font-size:.77rem; letter-spacing:.11em; text-transform:uppercase; margin:0 0 10px; color:var(--muted) }
+  .side nav { display:grid; gap:2px }
+  .side a { display:block; padding:6px 8px; border-radius:6px; text-decoration:none; color:var(--muted); font-size:.89rem; line-height:1.35 }
+  .side a:hover,.side a:focus-visible { background:var(--mint); color:var(--dark) }
+  .side hr { border:0; border-top:1px solid var(--line); margin:10px 0 }
+  main { min-width:0 }
+  .chapter { background:var(--white); border:1px solid var(--line); border-radius:15px; padding:clamp(16px,3.3vw,38px); margin-bottom:18px }
+  .part { display:flex; align-items:center; gap:14px; color:var(--accent); font-size:.79rem; font-weight:740; letter-spacing:.11em; text-transform:uppercase; margin:27px 0 12px }
+  .part::after { content:""; height:1px; background:var(--line); flex:1 }
+  .part:first-child { margin-top:0 }
+  .step { color:var(--accent); font:700 .72em var(--mono); margin-right:.35em }
+  .lede { color:var(--muted); max-width:76ch }
+  .route { display:block; background:#eef5f0; border-radius:6px; padding:8px 12px; color:#23463a; font-size:.94rem; overflow-wrap:anywhere }
+  ol,ul { padding-left:1.4em; margin:.5em 0 1em }
+  li + li { margin-top:.42em }
+  li::marker { color:var(--accent); font-weight:700 }
+  .note { background:#e9f7ef; border-left:4px solid #53a37f; padding:11px 15px; margin:16px 0; border-radius:0 7px 7px 0 }
+  .note.warn { background:var(--amber); border-color:var(--amber-line) }
+  .note p { margin:.26em 0 }
+  .diagram { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:19px 0 8px }
+  .node { border:1px solid var(--line); background:#f0f6f2; padding:13px 15px; border-radius:9px }
+  .node:first-child { background:#e5f5ed }
+  .node:nth-child(2) { background:#edf2fb }
+  .node strong,.node small { display:block }
+  .node small { color:var(--muted) }
+  .node p { margin:.32em 0 0; font-size:.91rem }
+  .node.wide { grid-column:1/-1; background:#f0f4ef }
+  .diagram-arrow { grid-column:1/-1; text-align:center; color:var(--accent); font-size:.87rem; font-weight:650 }
+  figure { margin:0 0 1.1em }
+  figcaption { color:var(--muted); font-size:.87rem; margin-top:7px }
+  .scroll { overflow-x:auto; margin:12px 0 17px; border:1px solid var(--line); border-radius:8px }
+  table { border-collapse:collapse; width:100%; text-align:left; font-size:.9rem }
+  th,td { padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top }
+  thead th { background:#e4efe8; color:#203f33; line-height:1.35 }
+  tbody tr:last-child>* { border-bottom:0 }
+  tbody tr:nth-child(even) { background:#f7faf8 }
+  .ip td:nth-child(n+2) { white-space:nowrap }
+  .commands { position:relative; margin:13px 0 16px; border-radius:8px; background:var(--dark); color:#eff8ef }
+  .commands .language { min-height:43px; padding:10px 92px 8px 15px; border-bottom:1px solid #3e6154; color:#c5e0cf; font-size:.83rem }
+  .commands pre { margin:0; padding:12px 15px 15px; overflow-x:auto; font: .88rem/1.58 var(--mono); tab-size:2 }
+  .commands code { background:transparent; padding:0; font:inherit; overflow-wrap:normal }
+  .copy { position:absolute; top:6px; right:8px; padding:3px 8px; border:1px solid #83a494; background:var(--dark-2); color:#fff; border-radius:5px; font-size:.78rem }
+  .copy:hover { border-color:var(--lime) }
+  details { border:1px solid var(--line); border-radius:8px; margin:10px 0; padding:9px 13px }
+  summary { font-weight:660; cursor:pointer; color:#244b3d }
+  details[open] summary { margin-bottom:8px }
+  .capture { display:grid; grid-template-columns:16px minmax(0,1fr); gap:10px; align-items:start; margin:12px 0; padding:10px 13px; background:#eef5f0; border-left:3px solid var(--accent); border-radius:0 7px 7px 0 }
+  .capture b { color:var(--accent) }
+  .capture input { margin:.42em 0 0; accent-color:var(--accent); inline-size:16px; block-size:16px }
+  .mini { color:var(--muted); font-size:.87rem }
+  .sources { font-size:.92rem }
+  .skip { position:absolute; top:8px; left:8px; background:var(--white); padding:8px; z-index:5; transform:translateY(-150%) }
+  .skip:focus { transform:none }
+  @media(max-width:890px) {
+    .layout { grid-template-columns:minmax(0,1fr); gap:18px; padding-top:20px }
+    .side { position:static; padding:13px; background:var(--white); border:1px solid var(--line); border-radius:9px }
+    .side nav { display:flex; flex-wrap:wrap }
+    .side hr { display:none }
+  }
+  @media(max-width:620px) {
+    .hero { padding:30px 0 }
+    .hero .shell,.diagram { grid-template-columns:minmax(0,1fr) }
+    .hero-data div { grid-template-columns:1fr 1.45fr }
+    body { font-size:15px }
+  }
+  @media print {
+    :root { --paper:#fff }
+    body { font-size:10.5pt }
+    .shell { max-width:none; padding:0 }
+    .hero { padding:0 0 14pt; color:#111; background:white; border:0 }
+    .hero .shell { display:block }
+    .hero h1 { font-size:29pt; max-width:none }
+    .hero .eyebrow,.hero p.intro,.hero-data dt,.hero-data code { color:#222 }
+    .hero-data { display:flex; flex-wrap:wrap; gap:14pt; border:0 }
+    .hero-data div { display:block; border:0; padding:0 }
+    .hero-links,.side,.copy,.skip { display:none }
+    .layout { display:block; padding:0 }
+    .chapter { padding:0; margin-bottom:15pt; border:0 }
+    h2,h3,h4 { break-after:avoid }
+    h2 { font-size:19pt }
+    .note,.capture,.commands,tr { break-inside:avoid }
+    .commands { background:#f0f2f1; color:#111 }
+    .commands .language { color:#222; min-height:0; border-color:#aab2ae }
+    .commands pre { white-space:pre-wrap }
+    .scroll { overflow:visible }
+    .ip td:nth-child(n+2) { white-space:normal }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="hero" id="top">
+  <div class="shell">
+    <div>
+      <p class="eyebrow">Сети и телекоммуникации · Лабораторная 05</p>
+      <h1>Настройка WLAN</h1>
+      <p class="intro">Два офиса в Cisco Packet Tracer. От исходной схемы и полей настройки до проверки Wi-Fi, DHCP, DNS и фильтров. Теория для защиты собрана отдельно.</p>
+      <div class="hero-links"><a href="#practice">К выполнению</a><a href="#theory">К теории</a><a href="#check">К проверкам</a></div>
+    </div>
+    <dl class="hero-data">
+      <div><dt>Группа / вариант</dt><dd>52 / 22</dd></div>
+      <div><dt>Симулятор</dt><dd>Cisco Packet Tracer 9.0.1</dd></div>
+      <div><dt>Имя сервера</dt><dd><code>www.Frolov_ME.iu5</code></dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="shell layout">
+<aside class="side">
+  <h2>На этой странице</h2>
+  <nav aria-label="Оглавление">
+    <a href="#start">01 · Исходник и топология</a>
+    <a href="#addresses">02 · Таблица адресов</a>
+    <a href="#hq">03 · Главный офис</a>
+    <a href="#wan">04 · Два WAN и LAN</a>
+    <a href="#office1">05 · Wi-Fi офиса 1</a>
+    <a href="#office2">06 · Wi-Fi офиса 2</a>
+    <a href="#filters">07 · Фильтры FTP и HTTP</a>
+    <a href="#check">08 · Проверки и скриншоты</a>
+    <a href="#trouble">Диагностика</a>
+    <hr>
+    <a href="#theory">Теория к защите</a>
+    <a href="#standards">Стандарты и кадры</a>
+    <a href="#medium">CSMA/CA и интервалы</a>
+    <a href="#modes">Режимы Wi-Fi</a>
+    <a href="#security">Защита и фильтрация</a>
+    <a href="#questions">Контрольные вопросы</a>
+    <a href="#sources">Источники</a>
+  </nav>
+</aside>
+<main id="main">
+<div class="part" id="practice">Часть I · Выполнение</div>
+
+<section class="chapter" id="start">
+  <h2><span class="step">01</span> Исходник и топология</h2>
+  <p><a href="LR5_var22_completed.pkt">Готовый проект для Cisco Packet Tracer 9.0.1</a> · <a href="Скриншоты/">Скриншоты для отчёта</a></p>
+  <ol>
+    <li>В Cisco Packet Tracer нажми <strong>File → Open</strong> или <kbd>Ctrl</kbd> + <kbd>O</kbd> и открой рабочую копию <a href="LR5_var22.pkt">LR5_var22.pkt</a> из папки <code>Лаб5</code>. Сохраняй работу через <kbd>Ctrl</kbd> + <kbd>S</kbd>.</li>
+    <li>Сверху слева выбери <strong>Logical</strong>, внизу справа — <strong>Realtime</strong>. Клик по значку устройства открывает его настройки. Проводная часть уже собрана. Для чтения имён портов наведи указатель на кабель или включи <strong>Options → Preferences → Interface → Always Show Port Labels</strong>.</li>
+  </ol>
+  <p>В зелёных блоках указано, когда сделать снимок. Нажми <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>, выдели нужное окно вместе с именем устройства, открой уведомление и сохрани PNG. Отметь снимок галочкой после сохранения.</p>
+  <figure aria-labelledby="diagram-caption">
+    <div class="diagram">
+      <div class="node"><strong>Офис 1 · зелёная зона</strong><small>196.52.22.0/24</small><p>Laptop3_22, Laptop4_22 → Wi-Fi WRT300N. Отдельная <b>AP_22</b> подключена кабелем к LAN WRT300N.</p></div>
+      <div class="node"><strong>Офис 2 · жёлтая зона</strong><small>196.52.122.0/24</small><p>Laptop1_22, Laptop2_22 → Wi-Fi HomeRouter-PT-AC. ПК Admin_22 подключён к его LAN кабелем.</p></div>
+      <div class="diagram-arrow">↓ Оба порта Internet идут к Switch1_22 в общем WAN-сегменте ↓</div>
+      <div class="node wide"><strong>Switch1_22 · 176.52.22.0/28 → HQ Router_22 (1941) → Switch0_22</strong><p>За Switch0_22, в фиолетовой зоне, находятся <b>HQ DHCP&amp;DNS_22</b> и <b>HQ HTTP&amp;FTP Server_22</b>. Серверная сеть <code>126.52.122.0/29</code>.</p></div>
+    </div>
+    <figcaption id="diagram-caption">Устройства и кабели из исходника. Подключения ноутбуков показаны для итоговой конфигурации из этого гайда.</figcaption>
+  </figure>
+  <p>Кабели уже собраны. У офисных роутеров WAN уже в режиме DHCP. В гайде используются имена из рабочей копии с суффиксом <code>_22</code>.</p>
+</section>
+
+<section class="chapter" id="addresses">
+  <h2><span class="step">02</span> Таблица адресов</h2>
+  <p>Из ЛР4 взяты <code>X = 52</code>, <code>Y = 22</code> и написание <code>Frolov_ME</code>. Третий октет <code>Y + 100</code> равен <code>122</code>. Номера хостов в LAN выбираем по таблице ниже. Статические адреса ноутбуков позволяют обеим политикам фильтрации работать по предсказуемым IP.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Таблица адресов и интерфейсов">
+  <table class="ip">
+    <thead><tr><th scope="col">Устройство · интерфейс</th><th scope="col">IPv4</th><th scope="col">Маска</th><th scope="col">Шлюз</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">HQ Router_22 · G0/0 к Switch1_22</th><td><code>176.52.22.10</code></td><td>255.255.255.240</td><td>—</td></tr>
+      <tr><th scope="row">HQ Router_22 · G0/1 к Switch0_22</th><td><code>126.52.122.1</code></td><td>255.255.255.248</td><td>—</td></tr>
+      <tr><th scope="row">HQ DHCP&amp;DNS_22 · FastEthernet0</th><td><code>126.52.122.2</code></td><td>255.255.255.248</td><td><code>126.52.122.1</code></td></tr>
+      <tr><th scope="row">HQ HTTP&amp;FTP Server_22 · FastEthernet0</th><td><code>126.52.122.3</code></td><td>255.255.255.248</td><td><code>126.52.122.1</code></td></tr>
+      <tr><th scope="row">Оба Wi-Fi роутера · Internet</th><td>DHCP · .11–.14</td><td>255.255.255.240</td><td><code>176.52.22.10</code></td></tr>
+      <tr><th scope="row">Wireless Router 1_22 · LAN</th><td><code>196.52.22.1</code></td><td>255.255.255.0</td><td>—</td></tr>
+      <tr><th scope="row">Laptop3_22 · Wireless0</th><td><code>196.52.22.3</code></td><td>255.255.255.0</td><td><code>196.52.22.1</code></td></tr>
+      <tr><th scope="row">Laptop4_22 · Wireless0</th><td><code>196.52.22.4</code></td><td>255.255.255.0</td><td><code>196.52.22.1</code></td></tr>
+      <tr><th scope="row">Wireless Router 2_22 · LAN</th><td><code>196.52.122.1</code></td><td>255.255.255.0</td><td>—</td></tr>
+      <tr><th scope="row">Laptop1_22 · Wireless0</th><td><code>196.52.122.11</code></td><td>255.255.255.0</td><td><code>196.52.122.1</code></td></tr>
+      <tr><th scope="row">Laptop2_22 · Wireless0</th><td><code>196.52.122.12</code></td><td>255.255.255.0</td><td><code>196.52.122.1</code></td></tr>
+      <tr><th scope="row">Admin_22 · FastEthernet0</th><td><code>196.52.122.13</code></td><td>255.255.255.0</td><td><code>196.52.122.1</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>На ноутбуках, Admin_22 и веб-сервере в поле <strong>DNS Server</strong> вводи <code>126.52.122.2</code>. DHCP&amp;DNS-серверу можно указать его собственный IP в этом поле. Коммутаторы выполняют L2-коммутацию и для задания не требуют управляющих IP. У AccessPoint-PT отдельный IPv4 в таблице задания не задан.</p>
+</section>
+
+<section class="chapter" id="hq">
+  <h2><span class="step">03</span> Настрой главный офис</h2>
+  <h3>HQ Router_22 · две сети и DHCP relay</h3>
+  <p class="route">HQ Router_22 → CLI</p>
+  <ol>
+    <li>Кликни в белое поле консоли. Если видно <code>Press RETURN to get started!</code>, нажми <kbd>Enter</kbd>. Если открыт диалог <code>Continue with configuration dialog? [yes/no]</code>, введи <code>no</code> и нажми <kbd>Enter</kbd>.</li>
+    <li>Убедись по подписям кабелей, что <strong>G0/0</strong> ведёт к <strong>Switch1_22</strong> между офисами, а <strong>G0/1</strong> — к <strong>Switch0_22</strong> у серверов. Ниже команды для такого расположения портов, как в таблице методички.</li>
+    <li>Из приглашения <code>Router&gt;</code> вводи команды по одной, после каждой нажимай <kbd>Enter</kbd>. Для вставки блока используй <strong>Paste</strong> в правом нижнем углу окна CLI. Если приглашение уже заканчивается на <code>#</code>, начни со второй строки. Из режима <code>(config… )#</code> сначала выйди командой <code>end</code>.</li>
+  </ol>
+  <div class="commands"><div class="language">IOS · HQ Router_22</div><pre><code>enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 176.52.22.10 255.255.255.240
+ ip helper-address 126.52.122.2
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ ip address 126.52.122.1 255.255.255.248
+ no shutdown
+end</code></pre></div>
+  <p>Введи <code>show ip interface brief</code>. У <strong>G0/0</strong> и <strong>G0/1</strong> должны быть нужные IPv4 и статус <code>up/up</code>. Выполни <code>copy running-config startup-config</code> и подтверди имя файла клавишей <kbd>Enter</kbd>.</p>
+
+  <h3>Статические параметры двух серверов</h3>
+  <p class="route">Сервер → Desktop → IP Configuration → FastEthernet0 → Static</p>
+  <ol>
+    <li>На <strong>HQ DHCP&amp;DNS_22</strong> введи <code>126.52.122.2</code> в <strong>IPv4 Address</strong>, <code>255.255.255.248</code> в <strong>Subnet Mask</strong>, <code>126.52.122.1</code> в <strong>Default Gateway</strong> и <code>126.52.122.2</code> в <strong>DNS Server</strong>.</li>
+    <li>На <strong>HQ HTTP&amp;FTP Server_22</strong> заполни те же поля. <strong>IPv4 Address</strong> здесь <code>126.52.122.3</code>. После ввода IP исправь автоматически предложенную маску на <code>255.255.255.248</code>. Перейди клавишей <kbd>Tab</kbd> из последнего поля.</li>
+    <li>На HQ Router_22 из режима <code>#</code> запусти <code>ping 126.52.122.2</code> и <code>ping 126.52.122.3</code>. При разовом первом пропуске повтори команду после заполнения ARP-таблиц. Если HQ не видит серверы, проверь адреса и кабель до Switch0_22.</li>
+  </ol>
+
+  <h3>DHCP-пул для портов Internet</h3>
+  <p class="route">HQ DHCP&amp;DNS_22 → Services → DHCP</p>
+  <ol>
+    <li>Выбери <strong>Interface → FastEthernet0</strong> и <strong>Service → On</strong>.</li>
+    <li>Заполни поля по таблице. Для <strong>Start IP Address</strong> и <strong>Subnet Mask</strong> каждый октет вводится в отдельное окно.</li>
+    <li>Нажми <strong>Add</strong>. Убедись, что в нижней таблице появилась новая строка <code>WAN_52_22</code>. Для исправления существующего пула выдели его строку и нажми <strong>Save</strong> после правки. Пустой служебный <code>serverPool</code> можно оставить.</li>
+  </ol>
+  <div class="scroll" tabindex="0" role="region" aria-label="Значения полей DHCP">
+  <table>
+    <thead><tr><th scope="col">Поле</th><th scope="col">Значение</th></tr></thead>
+    <tbody>
+      <tr><td>Pool Name</td><td><code>WAN_52_22</code></td></tr>
+      <tr><td>Default Gateway</td><td><code>176.52.22.10</code></td></tr>
+      <tr><td>DNS Server</td><td><code>126.52.122.2</code></td></tr>
+      <tr><td>Start IP Address</td><td><code>176 | 52 | 22 | 11</code></td></tr>
+      <tr><td>Subnet Mask</td><td><code>255 | 255 | 255 | 240</code></td></tr>
+      <tr><td>Maximum Number of Users</td><td><code>4</code> — от <code>.11</code> до <code>.14</code></td></tr>
+      <tr><td>TFTP Server, WLC Address</td><td><code>0.0.0.0</code> в обоих полях</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <label class="capture"><input type="checkbox" id="shot-01"><span><b>Скриншот 01 · DHCP-пул.</b> Сразу после <strong>Add</strong> сними <strong>HQ DHCP&amp;DNS_22 → Services → DHCP</strong>. В кадре должны быть <strong>Service On</strong> и строка <code>WAN_52_22</code> со стартом <code>176.52.22.11</code>, маской и шлюзом.</span></label>
+
+  <h3>DNS-запись</h3>
+  <p class="route">HQ DHCP&amp;DNS_22 → Services → DNS</p>
+  <ol>
+    <li>Проверь <strong>DNS Service → On</strong>. В поле <strong>Name</strong> введи <code>www.Frolov_ME.iu5</code> целиком, без <code>http://</code> и без слеша.</li>
+    <li>В <strong>Type</strong> выбери <strong>A Record</strong>. В <strong>Address</strong> введи <code>126.52.122.3</code>. Нажми <strong>Add</strong> и проверь новую строку в таблице <strong>Resource Records</strong>.</li>
+  </ol>
+
+  <h3>Сайт «Калькулятор комет» из ЛР4 и служба FTP</h3>
+  <p class="route">HQ HTTP&amp;FTP Server_22 → Services → HTTP</p>
+  <ol>
+    <li>В ЛР5 проверь <strong>HTTP → On</strong>. Сохрани копию ЛР5 перед открытием старой работы, чтобы свободно переключаться между проектами.</li>
+    <li>Открой <a href="../Лаб4/LR4_var22.pkt">LR4_var22.pkt</a>. Найди сервер <strong>Main</strong> в сети провайдера. Если он спрятан в кластере, открой кластер <strong>Internet</strong> и ищи сервер с адресом <code>209.165.202.158</code>. Его можно уточнить через <strong>Desktop → IP Configuration</strong>. Второй сервер <strong>Mirror</strong> имеет <code>209.165.202.157</code>.</li>
+    <li>На <strong>Main → Services → HTTP</strong> запиши имена файлов сайта. Для каждого нажми <strong>(edit)</strong> в его строке, щёлкни в область кода, нажми <kbd>Ctrl</kbd> + <kbd>A</kbd>, затем <kbd>Ctrl</kbd> + <kbd>C</kbd>. Вставь код во временный текстовый файл с тем же именем. Перенеси <code>index.html</code>, страницы «О проекте», «Контакты» и файлы, на которые ссылается сайт. Возвращайся к списку файлов без сохранения в ЛР4.</li>
+    <li>Снова открой <code>LR5_var22.pkt</code>. На <strong>HQ HTTP&amp;FTP Server_22 → Services → HTTP</strong> для <code>index.html</code> нажми <strong>(edit)</strong>, выдели старый текст в редакторе, вставь код из ЛР4 и нажми <strong>Save</strong>. Для новой страницы нажми <strong>New File</strong>, введи точное имя файла в <strong>File Name</strong>, вставь код и нажми <strong>Save</strong>. Для готовых локальных файлов можно использовать <strong>Import</strong> внизу справа. Сохрани регистр имён файлов и относительные ссылки <code>href</code>.</li>
+    <li>В <strong>Services → FTP</strong> проверь <strong>Service → On</strong>. Для проверки используй имеющуюся лабораторную учётку <code>cisco</code> / <code>cisco</code>.</li>
+  </ol>
+</section>
+
+<section class="chapter" id="wan">
+  <h2><span class="step">04</span> Настрой оба маршрутизатора</h2>
+  <p class="route">Wireless Router 1_22 / Wireless Router 2_22 → GUI → Setup → Basic Setup</p>
+  <ol>
+    <li>В верхнем блоке <strong>Internet Setup</strong> у обоих выбери <strong>Automatic Configuration – DHCP</strong>. В исходнике этот режим уже выбран. Адрес <code>176.52.22.10</code> принадлежит HQ и придёт как шлюз вместе с арендой.</li>
+    <li>Прокрути до <strong>Network Setup → Router IP</strong>. На <strong>Wireless Router 1_22</strong> введи в четыре поля <code>196 | 52 | 22 | 1</code>. На <strong>Wireless Router 2_22</strong> — <code>196 | 52 | 122 | 1</code>. В обоих случаях <strong>Subnet Mask → 255.255.255.0</strong>.</li>
+    <li>Ниже, в <strong>DHCP Server Settings → DHCP Server</strong>, поставь <strong>Disabled</strong>. Это внутренний DHCP LAN. Порты <strong>Internet</strong> продолжат получать адреса от HQ. LAN-адреса клиентам зададим вручную.</li>
+    <li>Прокрути до конца страницы внутри <strong>GUI</strong> и нажми <strong>Save Settings</strong>. Повтори на втором маршрутизаторе. Для связи офис → сервер оставь стандартную маршрутизацию с NAT. Если <strong>Setup → Advanced Routing</strong> показывает <strong>Operating Mode</strong>, оставь <strong>Gateway</strong>.</li>
+    <li>Нажми <strong>Status → Router</strong>. В блоке <strong>Internet Connection</strong> сверь <strong>Internet IP Address</strong>, <strong>Subnet Mask</strong>, <strong>Default Gateway</strong> и <strong>DNS 1</strong>. Оба WAN-адреса должны быть разными и входить в диапазон <code>176.52.22.11–176.52.22.14</code>. Порядок выдачи зависит от того, кто запросил адрес первым.</li>
+    <li>Если WAN ещё показывает старые значения или <code>0.0.0.0</code>, используй <strong>DHCP Release</strong> для старой аренды и <strong>DHCP Renew</strong> для новой, если эти кнопки активны. В <strong>Realtime</strong> можно нажать <strong>Fast Forward Time</strong> (двойная стрелка внизу слева). Если аренды всё ещё нет, перейди к диагностике.</li>
+  </ol>
+  <label class="capture"><input type="checkbox" id="shot-02"><span><b>Скриншот 02 · WAN офиса 1.</b> Как только Wireless Router 1_22 получит адрес, сними его <strong>Status → Router → Internet Connection</strong>. В кадре нужны IPv4, маска и шлюз.</span></label>
+  <label class="capture"><input type="checkbox" id="shot-03"><span><b>Скриншот 03 · WAN офиса 2.</b> Сними тот же блок на Wireless Router 2_22. Сверь, что два роутера получили разные IPv4 из пула.</span></label>
+  <div class="note"><p><strong>После каждой вкладки GUI.</strong> <strong>Save Settings</strong> внизу применяет настройки конкретной страницы. <kbd>Ctrl</kbd> + <kbd>S</kbd> сохраняет весь <code>.pkt</code>. После перехода к новой странице прокрути вверх, если браузер устройства остался внизу.</p></div>
+</section>
+
+<section class="chapter" id="office1">
+  <h2><span class="step">05</span> Офис 1 · скрытый SSID и белый список</h2>
+  <h3>WRT300N и отдельная AP</h3>
+  <ol>
+    <li>На <strong>Wireless Router 1_22 → GUI → Wireless → Basic Wireless Settings</strong> введи <code>Office1_22</code> в <strong>Network Name (SSID)</strong>. В <strong>SSID Broadcast</strong> выбери <strong>Disabled</strong> и нажми <strong>Save Settings</strong>.
+      <label class="capture"><input type="checkbox" id="shot-04"><span><b>Скриншот 04 · скрытый SSID.</b> Останься на этой вкладке после сохранения. В кадре должны быть <code>Office1_22</code> и <strong>SSID Broadcast → Disabled</strong>.</span></label>
+    </li>
+    <li>Открой <strong>Wireless → Wireless Security</strong>. Выбери <strong>Security Mode → Disabled</strong> и нажми <strong>Save Settings</strong>. Это открытая WLAN по условию первого офиса.</li>
+    <li>На отдельной <strong>AP_22 → Config → Port 1</strong> сними флажок <strong>On</strong> в строке <strong>Port Status</strong>. У этой AP нет белого списка MAC и отключения рассылки SSID, поэтому оба ноутбука офиса 1 подключаются к WRT300N.</li>
+  </ol>
+  <h3>Разреши MAC ноутбуков</h3>
+  <ol>
+    <li>На каждом из <strong>Laptop3_22</strong> и <strong>Laptop4_22</strong> открой <strong>Config → Wireless0</strong>. Возьми значение <strong>MAC Address</strong> именно с этого интерфейса. Преобразуй три группы по четыре цифры в шесть пар, разделённых двоеточиями.</li>
+    <li>Открой <strong>Wireless Router 1_22 → GUI → Wireless → Wireless MAC Filter</strong>. Выбери <strong>Enabled</strong> и пункт <strong>Permit PCs listed below to access the wireless network</strong>. Если поля списка открываются кнопкой <strong>Edit MAC Filter List</strong>, сначала нажми её.</li>
+    <li>В первые два поля списка введи <code>00:E0:A3:49:8A:5A</code> для <strong>Laptop3_22</strong> и <code>00:01:96:CA:9D:BC</code> для <strong>Laptop4_22</strong>. Сверь с тем, что видишь в своём <strong>Wireless0</strong>. После замены модуля адрес нужно взять заново. Сохрани настройки списка, если он отдельным окном, и нажми <strong>Save Settings</strong> на странице фильтра.</li>
+  </ol>
+  <label class="capture"><input type="checkbox" id="shot-05"><span><b>Скриншот 05 · белый список.</b> После сохранения сними <strong>Wireless MAC Filter</strong> с выбранными <strong>Enabled</strong> и <strong>Permit</strong> и двумя MAC в списке. Если список открывается отдельно, расположи его рядом с основным окном и захвати оба.</span></label>
+  <h3>Подключи Laptop3_22 и Laptop4_22</h3>
+  <p class="route">Laptop3_22 / Laptop4_22 → Config → Wireless0</p>
+  <ol>
+    <li>Проверь <strong>Port Status → On</strong>. Впиши <code>Office1_22</code> вручную в <strong>SSID</strong> и нажми <kbd>Tab</kbd>. В блоке <strong>Authentication</strong> выбери <strong>Disabled</strong>. При скрытом SSID ручной ввод позволяет указать нужную сеть сразу.</li>
+    <li>Перейди в <strong>Desktop → IP Configuration</strong>. В <strong>Interface</strong> выбери <strong>Wireless0</strong>, затем <strong>Static</strong>. У Laptop3_22 заполни <strong>IPv4 Address</strong> значением <code>196.52.22.3</code>, у Laptop4_22 — <code>196.52.22.4</code>. У обоих <strong>Subnet Mask</strong> — <code>255.255.255.0</code>, <strong>Default Gateway</strong> — <code>196.52.22.1</code>, <strong>DNS Server</strong> — <code>126.52.122.2</code>.</li>
+    <li>В <strong>Logical</strong> проверь, что оба ноутбука связаны пунктиром с WRT300N. В исходнике Laptop3_22 находится за пределами покрытия WRT300N. Открой <strong>Physical</strong>, войди в помещение первого офиса и перетащи Laptop3_22 ближе к WRT300N, внутрь его зоны покрытия.</li>
+  </ol>
+  <h3>Покажи отказ устройству вне списка</h3>
+  <p>В отдельной копии убери MAC <strong>Laptop3_22</strong> из белого списка WRT300N. Оставь ноутбук в той же точке с прежним SSID и IP. Переподключи его к Wi-Fi или заново открой копию. На <strong>Laptop3_22 → Desktop → Command Prompt</strong> введи <code>ping -n 2 196.52.22.1</code>. В рабочем проекте с Laptop3_22 в белом списке повтори ту же команду.</p>
+  <label class="capture"><input type="checkbox" id="shot-06"><span><b>Скриншоты 06 и 06a · проверка по MAC.</b> Сними два результата Laptop3_22. В копии без его MAC должно быть 100&nbsp;% потерь. В рабочем проекте шлюз должен ответить.</span></label>
+</section>
+
+<section class="chapter" id="office2">
+  <h2><span class="step">06</span> Офис 2 · WPA2-PSK с AES</h2>
+  <h3>Настрой HomeRouter-PT-AC</h3>
+  <ol>
+    <li>На <strong>Wireless Router 2_22 → GUI → Wireless → Basic Wireless Settings</strong> в блоке <strong>2.4 GHz</strong> установи <strong>Network Mode → Auto</strong>, <strong>Network Name (SSID) → Office2_22</strong>, <strong>SSID Broadcast → Enabled</strong>. Нажми <strong>Save Settings</strong> внизу.</li>
+    <li>На той же странице для <strong>5 GHz - 1</strong> и <strong>5 GHz - 2</strong> выбери <strong>Network Mode → Disabled</strong>, если этот пункт доступен. Если диапазоны выключить нельзя, присвой им отдельные SSID и тоже установи WPA2 Personal с AES. Так в проекте не останется открытых сетей <code>Default</code> на этих радио. Если включена гостевая сеть, отключи её через <strong>Wireless → Guest Network</strong>.</li>
+    <li>Открой <strong>Wireless → Wireless Security</strong>. В блоке <strong>2.4 GHz</strong> поставь <strong>Security Mode → WPA2 Personal</strong>. В поле <strong>Encryption</strong> выбери <strong>AES</strong>, в поле <strong>Passphrase</strong> введи <code>Office2-52-22</code>. Это выбранная для работы фраза. При её замене введи ту же строку на обоих ноутбуках. Нажми <strong>Save Settings</strong>.</li>
+  </ol>
+  <label class="capture"><input type="checkbox" id="shot-07"><span><b>Скриншот 07 · защита офиса 2.</b> Сразу после сохранения сними <strong>Wireless → Wireless Security</strong>, чтобы были видны <strong>2.4 GHz</strong>, <strong>WPA2 Personal</strong> и <strong>AES</strong>.</span></label>
+  <h3>Подключи Laptop1_22, Laptop2_22 и настрой Admin_22</h3>
+  <ol>
+    <li>На <strong>Laptop1_22</strong> и <strong>Laptop2_22</strong> открой <strong>Config → Wireless0</strong>. Включи <strong>Port Status → On</strong>, введи <strong>SSID</strong> <code>Office2_22</code>. В <strong>Authentication</strong> выбери <strong>WPA2-PSK</strong>. В <strong>Encryption Type</strong> выбери <strong>AES</strong>, в <strong>PSK Pass Phrase</strong> впиши <code>Office2-52-22</code> и нажми <kbd>Tab</kbd>.</li>
+    <li>На каждом ноутбуке открой <strong>Desktop → IP Configuration → Wireless0 → Static</strong>. Введи <code>196.52.122.11</code> для Laptop1_22 и <code>196.52.122.12</code> для Laptop2_22. У обоих маска <code>255.255.255.0</code>, шлюз <code>196.52.122.1</code> и DNS <code>126.52.122.2</code>.</li>
+    <li>На <strong>Admin_22 → Desktop → IP Configuration → FastEthernet0 → Static</strong> введи <code>196.52.122.13</code> с той же маской, шлюзом и DNS. Admin_22 остаётся на проводном подключении.</li>
+  </ol>
+  <details>
+    <summary>Если у ноутбука нет Wireless0</summary>
+    <ol>
+      <li>Открой <strong>Physical</strong> и выключи питание кнопкой на изображении корпуса.</li>
+      <li>Если слот занят проводным модулем, перетащи его с корпуса в список модулей. Из списка слева перетащи <strong>WPC300N</strong> в свободный слот.</li>
+      <li>Включи питание и вернись в <strong>Config → Wireless0</strong>. Установи параметры заново и сверь MAC для белого списка, если это ноутбук офиса 1.</li>
+    </ol>
+  </details>
+</section>
+
+<section class="chapter" id="filters">
+  <h2><span class="step">07</span> Ограничь FTP и HTTP</h2>
+  <p class="route">Wireless Router 1_22 / Wireless Router 2_22 → GUI → Access Restrictions → Internet Access Policy</p>
+  <ol>
+    <li>Выбери <strong>Access Policy → 1()</strong>. В <strong>Enter Policy Name</strong> введи <code>Block_FTP_22</code> на первом роутере и <code>Block_HTTP_22</code> на втором. Установи <strong>Status → Enabled</strong>.</li>
+    <li>В <strong>Applied PCs</strong> нажми <strong>Edit List</strong>. В открывшемся <strong>List of PCs</strong> заполняй строки <strong>IP Address</strong> с номерами <strong>01</strong>, <strong>02</strong> и при необходимости <strong>03</strong>. Если префикс сети уже напечатан слева от поля, вводи только последний октет. После ввода нажми <strong>Save Settings</strong>, затем <strong>Close</strong>.</li>
+    <li>В блоке <strong>Access Restriction</strong> оставь <strong>Never</strong>. В этой версии Packet Tracer так отключается общий запрет доступа, а приложения из <strong>Blocked List</strong> блокируются отдельно.</li>
+    <li>Прокрути вниз до <strong>Blocked Applications</strong>. В левой колонке <strong>Applications</strong> выдели нужную строку из таблицы ниже. Нажми <strong>&gt;&gt;</strong>. Убедись, что справа в <strong>Blocked List</strong> ровно нужное приложение. Поля <strong>Website Blocking by URL Address</strong> здесь оставь пустыми.</li>
+    <li>Прокрути в самый низ и нажми <strong>Save Settings</strong>. На втором устройстве повтори для его списка IP и приложения. Сверь сохранённую политику, снова открыв её по номеру.</li>
+  </ol>
+  <div class="scroll" tabindex="0" role="region" aria-label="Параметры фильтров двух офисов">
+  <table>
+    <thead><tr><th scope="col">Где</th><th scope="col">Applied PCs</th><th scope="col">Blocked List</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">WRT300N · офис 1</th><td><code>196.52.22.3</code>, <code>196.52.22.4</code></td><td><strong>FTP(21-21)</strong></td></tr>
+      <tr><th scope="row">HomeRouter · офис 2</th><td><code>196.52.122.11</code>, <code>196.52.122.12</code>, <code>196.52.122.13</code></td><td><strong>HTTP(80-80)</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <label class="capture"><input type="checkbox" id="shot-policy"><span><b>Скриншоты 09a и 13a · правила офисов.</b> После сохранения выбери политику по номеру и сними её название, состояние и <strong>Blocked List</strong> на каждом роутере.</span></label>
+  <details>
+    <summary>Фильтрация после повторного открытия проекта</summary>
+    <p>В Packet Tracer 9.0.1 правила <strong>Blocked List</strong> срабатывают сразу после <strong>Save Settings</strong>, а при повторном открытии симулятор может перестать применять их. В готовом проекте тот же запрет продублирован на <strong>HQ Router_22 → GigabitEthernet0/1</strong>. ACL проверяет внешний адрес офиса после NAT и порт назначения на сервере <code>126.52.122.3</code>. В сохранённых DHCP-арендах офису 1 соответствует <code>176.52.22.11</code>, офису 2 — <code>176.52.22.12</code>.</p>
+    <p>Чтобы повторить настройку с исходника, проверь обе аренды, открой <strong>HQ Router_22 → CLI</strong> и введи команды ниже. Если роутер уже в режиме <code>Router#</code>, начни со строки <code>configure terminal</code>.</p>
+    <div class="commands"><div class="language">ACL на маршрутизаторе главного офиса</div><pre><code>enable
+configure terminal
+ip access-list extended OFFICE_WLAN_SERVICES_22
+ deny tcp host 176.52.22.11 host 126.52.122.3 eq ftp
+ deny tcp host 176.52.22.12 host 126.52.122.3 eq www
+ permit ip any any
+exit
+interface GigabitEthernet0/1
+ ip access-group OFFICE_WLAN_SERVICES_22 out
+end
+write memory
+show access-lists</code></pre></div>
+  </details>
+</section>
+
+<section class="chapter" id="check">
+  <h2><span class="step">08</span> Проверь и сохрани результат</h2>
+  <p>Все проверки ниже выполняй после сохранения обеих политик. Для <code>ping</code> достаточно ответов после повторного запуска, если первый запрос потерялся при заполнении ARP-таблицы.</p>
+
+  <h3>Офис 1 · Laptop3_22</h3>
+  <p class="route">Laptop3_22 → Desktop → Command Prompt</p>
+  <div class="commands"><div class="language">Пинг Laptop4_22, DHCP&amp;DNS и веб-сервера по имени</div><pre><code>ping 196.52.22.4
+ping 126.52.122.2
+ping www.Frolov_ME.iu5</code></pre></div>
+  <p>Увеличь окно консоли, чтобы на снимке читались ответы всех трёх команд.</p>
+  <label class="capture"><input type="checkbox" id="shot-08"><span><b>Скриншот 08 · ICMP и DNS из офиса 1.</b> После трёх команд сними консоль с ответами. В строке <code>Pinging</code> для имени должен быть адрес <code>126.52.122.3</code>.</span></label>
+  <p>В этой же консоли выполни <code>ftp 126.52.122.3</code> и дождись ошибки подключения.</p>
+  <label class="capture"><input type="checkbox" id="shot-09"><span><b>Скриншот 09 · FTP запрещён в офисе 1.</b> Сними введённую команду и тайм-аут или ошибку соединения. Запрос имени пользователя означает, что FTP дошёл до сервера.</span></label>
+  <p>Открой <strong>Desktop → Web Browser</strong>, введи <code>http://www.Frolov_ME.iu5</code> в <strong>URL</strong> и нажми <strong>Go</strong>.</p>
+  <label class="capture"><input type="checkbox" id="shot-10"><span><b>Скриншот 10 · HTTP разрешён в офисе 1.</b> Как только откроется сайт «Калькулятор комет», сними его вместе с URL.</span></label>
+
+  <h3>Офис 2 · Laptop1_22</h3>
+  <p class="route">Laptop1_22 → Desktop → Command Prompt</p>
+  <div class="commands"><div class="language">Пинг Laptop2_22, DHCP&amp;DNS и веб-сервера по имени</div><pre><code>ping 196.52.122.12
+ping 126.52.122.2
+ping www.Frolov_ME.iu5</code></pre></div>
+  <label class="capture"><input type="checkbox" id="shot-11"><span><b>Скриншот 11 · ICMP и DNS из офиса 2.</b> Сними ответы всех трёх команд и строку разрешения имени в <code>126.52.122.3</code>. Этот кадр пригодится рядом со снимком запрета HTTP.</span></label>
+  <p>В консоли введи <code>ftp 126.52.122.3</code>. Введи имя пользователя <code>cisco</code> и пароль <code>cisco</code>, после каждого нажми <kbd>Enter</kbd>.</p>
+  <label class="capture"><input type="checkbox" id="shot-12"><span><b>Скриншот 12 · FTP разрешён в офисе 2.</b> Сними успешный вход и приглашение <code>ftp&gt;</code>, затем введи <code>quit</code>.</span></label>
+  <p>Открой <strong>Desktop → Web Browser</strong>, введи <code>http://www.Frolov_ME.iu5</code> и нажми <strong>Go</strong>.</p>
+  <label class="capture"><input type="checkbox" id="shot-13"><span><b>Скриншот 13 · HTTP запрещён в офисе 2.</b> Дождись ошибки и сними её вместе с адресной строкой. Снимок 11 показывает, что это же имя разрешается и сервер отвечает на ping.</span></label>
+
+  <h3>Итоговая схема</h3>
+  <p>Суффикс <code>_22</code> уже добавлен ко всем именам в рабочем файле по требованию методички (с. 5). Он виден в подписях устройств на схеме.</p>
+  <p>Закрой окна устройств, вернись в <strong>Logical</strong> и сохрани <code>LR5_var22.pkt</code> через <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>
+  <label class="capture"><input type="checkbox" id="shot-14"><span><b>Скриншот 14 · итоговая топология.</b> Сними <strong>Logical</strong>, когда видны оба офиса, главный офис, подписи с номером варианта и четыре беспроводных подключения.</span></label>
+  <label class="capture"><input type="checkbox" id="shot-15"><span><b>Скриншот 15 · ACL на главном маршрутизаторе.</b> После тестов открой <strong>HQ Router_22 → CLI</strong> и выполни <code>show access-lists</code> в режиме <code>Router#</code>. Сними правила и счётчик срабатываний.</span></label>
+</section>
+
+<section class="chapter" id="trouble">
+  <h2>Диагностика</h2>
+  <details>
+    <summary>У обоих маршрутизаторов WAN = 0.0.0.0</summary>
+    <p>На HQ посмотри <code>show ip interface brief</code> и <code>show running-config</code>. Проверь, что клиентский интерфейс <strong>G0/0</strong> кабелем смотрит на Switch1_22, а внутри его блока есть <code>ip helper-address 126.52.122.2</code>. С HQ проверь ping <code>126.52.122.2</code>. На сервере проверь шлюз <code>126.52.122.1</code>, службу DHCP, <code>WAN_52_22</code> и маску <code>/28</code>. У обоих Wi-Fi роутеров кабель к Switch1_22 должен входить в <strong>Internet</strong>. Повтори обновление аренды.</p>
+  </details>
+  <details>
+    <summary>Ноутбук не подключился или не пингует свой шлюз</summary>
+    <p>Проверь <strong>Wireless0 → On</strong>, совпадение SSID посимвольно и настройки аутентификации. В офисе 1 проверь режим <strong>Permit</strong> и MAC радиоадаптера. В офисе 2 сверь <strong>WPA2-PSK</strong>, <strong>AES</strong> и ключ на 2.4 ГГц. Затем проверь <strong>Desktop → IP Configuration</strong>: интерфейс <strong>Wireless0</strong>, нужный IPv4, маска и шлюз. Адрес <code>169.254.x.x</code> при выключенном LAN DHCP означает, что нужно выбрать <strong>Static</strong> и заполнить поля.</p>
+  </details>
+  <details>
+    <summary>Шлюз отвечает, а серверы или имя недоступны</summary>
+    <p>Сначала проверь WAN-аренду, режим <strong>Gateway</strong> и пинги до обоих серверов по IP. Затем проверь DNS-поле на ноутбуке, статус <strong>Services → DNS → On</strong> и запись <code>www.Frolov_ME.iu5 → 126.52.122.3</code>. Если по имени пинг работает и браузер офиса 2 сообщает об ошибке, сравни со скриншотом 13.</p>
+  </details>
+  <details>
+    <summary>Фильтр блокирует всё или запрещённое приложение проходит</summary>
+    <p>Проверь <strong>Status → Enabled</strong>, <strong>Access Restriction → Never</strong>, IP источника в <strong>Applied PCs</strong> и порт в <strong>Blocked List</strong>. Сохрани список внутри <strong>Edit List</strong>, затем сохрани саму политику внизу страницы. Для HTTP используй явный <code>http://</code>.</p>
+    <p>Packet Tracer 9.0.1 может вернуть <strong>Always</strong> после пересохранения <code>.pkt</code>. Если после открытия пропали ping или DNS, заново выстави <strong>Never</strong> на обоих Wi-Fi-роутерах и нажми <strong>Save Settings</strong> в каждой политике. Если проходит запрещённый протокол, проверь аренды WAN и ACL на HQ по <a href="#filters">шагу 07</a>.</p>
+  </details>
+</section>
+<div class="part" id="theory">Часть II · Теория к защите</div>
+
+<section class="chapter" id="standards">
+  <h2>WLAN, стандарты и кадры 802.11</h2>
+  <p><strong>WLAN</strong> — локальная сеть, где клиенты обмениваются кадрами по радио. В семействе <strong>IEEE 802.11</strong> описаны физический уровень (PHY) и правила доступа на канальном уровне (MAC). IEEE разрабатывает стандарты, Wi-Fi Alliance сертифицирует совместимость и вводит имена поколений, а частоты и допустимая мощность регулируются по странам. <strong>WPAN</strong> работает на масштабе личных устройств, <strong>WMAN</strong> — городского района, <strong>WWAN</strong> — большой территории.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Основные стандарты Wi-Fi">
+  <table>
+    <thead><tr><th scope="col">IEEE / поколение</th><th scope="col">Диапазон</th><th scope="col">Характерная особенность</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">802.11b</th><td>2.4 ГГц</td><td>DSSS и CCK, до 11 Мбит/с на PHY</td></tr>
+      <tr><th scope="row">802.11a / 802.11g</th><td>5 / 2.4 ГГц</td><td>OFDM, до 54 Мбит/с на PHY</td></tr>
+      <tr><th scope="row">802.11n · Wi-Fi 4</th><td>2.4 и 5 ГГц</td><td>MIMO, объединение каналов до 40 МГц</td></tr>
+      <tr><th scope="row">802.11ac · Wi-Fi 5</th><td>5 ГГц</td><td>Более широкие каналы, MU-MIMO на нисходящей линии в поддерживаемых реализациях</td></tr>
+      <tr><th scope="row">802.11ax · Wi-Fi 6 / 6E</th><td>2.4 и 5 ГГц, у 6E также 6 ГГц</td><td>OFDMA делит канал на ресурсные блоки для нескольких станций. Механизмы работы в плотной среде.</td></tr>
+      <tr><th scope="row">802.11be · Wi-Fi 7</th><td>2.4, 5 и 6 ГГц</td><td>Multi-Link Operation, каналы до 320 МГц в доступном диапазоне 6 ГГц</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Скорость PHY зависит от ширины канала, модуляции, количества пространственных потоков и качества сигнала. Полезная скорость ниже из-за служебных кадров, ожидания доступа и повторов. На 2.4 ГГц центры соседних каналов обычно разнесены на 5 МГц, поэтому каналы перекрываются. Для совместного планирования каналов 20 МГц часто используют <strong>1, 6 и 11</strong>. DSSS, FHSS и OFDM — способы передачи радиосигнала. Канал — участок частот. MIMO использует несколько антенн и пространственных потоков. Направленность антенны описывает распределение излучения в пространстве.</p>
+  <h3>Три класса кадров</h3>
+  <ul>
+    <li><strong>Управляющие сетью (management).</strong> Beacon, Probe, Authentication, Association и их ответы. Нужны, чтобы найти сеть и установить связь.</li>
+    <li><strong>Управления доступом (control).</strong> ACK, RTS и CTS. Нужны для подтверждения и координации доступа к эфиру.</li>
+    <li><strong>Данных (data).</strong> Переносят полезную нагрузку, например IP-пакет. В заголовках встречаются <strong>Frame Control</strong>, <strong>Duration/ID</strong>, адреса, <strong>Sequence Control</strong>. <strong>FCS</strong> позволяет обнаружить ошибки. Состав полей зависит от типа и подтипа кадра. У кадра данных может быть до четырёх MAC-адресов, если он пересылается между участками системы распределения.</li>
+  </ul>
+  <h3>Как клиент выходит в сеть</h3>
+  <p>Клиент сначала сканирует каналы. При пассивном сканировании он слушает <strong>Beacon</strong>, при активном отправляет <strong>Probe Request</strong> и ждёт <strong>Probe Response</strong>. Затем проходят 802.11-аутентификация и ассоциация с точкой. Для WPA2-PSK после ассоциации выполняется четырёхсторонний обмен для подтверждения владения ключом и установки сеансовых ключей. После запуска передачи данных клиент использует статические IP-параметры или получает их по DHCP.</p>
+  <p><strong>SSID</strong> — текстовое имя WLAN. <strong>BSSID</strong> — идентификатор конкретного BSS, в инфраструктуре обычно MAC радио или виртуального интерфейса точки. Для нескольких точек одного ESS SSID может быть общим, а BSSID различаются. При скрытом SSID точка продолжает передавать служебные кадры. Имя просто опускается или скрывается в обычном объявлении.</p>
+  <p class="mini">Диапазоны и поколения Wi-Fi. <a href="https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-series-wireless-controllers/223061-migrate-to-wi-fi-7-and-6ghz.html">Cisco · Wi-Fi 7 и 6 ГГц</a></p>
+</section>
+
+<section class="chapter" id="medium">
+  <h2>Доступ к среде, слот и интервалы</h2>
+  <h3>CSMA/CA и случайная задержка</h3>
+  <p>На одном радиоканале станции делят эфир. <strong>CSMA/CA</strong> расшифровывается как Carrier Sense Multiple Access with Collision Avoidance. Классическая распределённая функция <strong>DCF</strong> позволяет станциям конкурировать за канал. Физический контроль слушает эфир, виртуальный использует таймер <strong>NAV</strong> на основе объявленной длительности обмена.</p>
+  <ol>
+    <li>Станция проверяет занятость эфира. Если канал занят, она ждёт освобождения и необходимого межкадрового интервала.</li>
+    <li>При конкуренции за канал станция выбирает случайное число слотов из окна <strong>CW</strong>. Счётчик уменьшается на каждом свободном слоте. Если эфир снова занят, счётчик замораживается и продолжает отсчёт после освобождения канала и положенной паузы.</li>
+    <li>При нуле станция передаёт кадр. Для обычной одноадресной доставки получатель отправляет <strong>ACK</strong> через <strong>SIFS</strong>.</li>
+    <li>Если подтверждение не пришло, кадр может быть передан повторно с увеличенным окном конкуренции. Избежание коллизий снижает их вероятность. Например, две станции всё равно могут выбрать одинаковый слот.</li>
+  </ol>
+  <p>При проблеме скрытого узла две станции слышат AP, а друг друга не слышат. Обмен <strong>RTS → CTS</strong> помогает зарезервировать время обмена через NAV. У механизма есть накладные расходы. Исторический <strong>PCF</strong> использует централизованный опрос точкой. <strong>EDCA</strong> из 802.11e задаёт разный приоритет голосу, видео, обычному и фоновому трафику через параметры ожидания и окна конкуренции. В новых PHY точка также может координировать многопользовательские передачи.</p>
+  <h3>Слот и межкадровый интервал</h3>
+  <p><strong>Slot time</strong> — единица дискретного отсчёта backoff. <strong>Interframe Space (IFS)</strong> — пауза между передачами, которая даёт разным классам обмена очередность доступа. Чем меньше пауза, тем раньше можно продолжить обмен при свободном эфире.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Межкадровые интервалы">
+  <table>
+    <thead><tr><th scope="col">Интервал</th><th scope="col">Назначение</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">SIFS</th><td>Быстрый ответ внутри начатого обмена, например ACK или CTS.</td></tr>
+      <tr><th scope="row">PIFS</th><td>Приоритет доступа при централизованной координации PCF. <code>PIFS = SIFS + SlotTime</code>.</td></tr>
+      <tr><th scope="row">DIFS</th><td>Ожидание свободной среды перед конкуренцией DCF. <code>DIFS = SIFS + 2 × SlotTime</code>.</td></tr>
+      <tr><th scope="row">AIFS</th><td>Интервал EDCA, зависящий от категории трафика. <code>AIFS = SIFS + AIFSN × SlotTime</code>.</td></tr>
+      <tr><th scope="row">EIFS</th><td>Удлинённая пауза после некорректно принятого кадра. Даёт возможность завершить потенциальный обмен других станций.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note"><p><strong>Пример для ответа.</strong> В 802.11b <code>SlotTime = 20 мкс</code> и <code>SIFS = 10 мкс</code>. Поэтому <code>PIFS = 30 мкс</code> и <code>DIFS = 50 мкс</code>. Если станция выбрала 3 свободных слота backoff, счётчик займёт ещё <code>60 мкс</code> после DIFS при непрерывно свободном канале. Эти числа зависят от PHY.</p></div>
+  <p class="mini">Отсчёт backoff, интервалы и NAV. <a href="https://www.cisco.com/c/dam/en/us/td/docs/wireless/controller/technotes/8-5/cisco-enterprise-mobility-design-guide-8-5.pdf">Cisco Enterprise Mobility Design Guide, гл. 5</a></p>
+</section>
+
+<section class="chapter" id="modes">
+  <h2>Режимы сети и роли устройств</h2>
+  <ul>
+    <li><strong>Infrastructure.</strong> Клиенты ассоциируются с AP. В пределах <strong>BSS</strong> они используют конкретную точку и канал. Несколько связанных BSS образуют <strong>ESS</strong>. Клиент может переходить между ними при сохранении настроек WLAN.</li>
+    <li><strong>Ad hoc (IBSS).</strong> Станции организуют прямую связь без точки доступа. Роль мостика к проводной сети в этой схеме не предусмотрена автоматически.</li>
+    <li><strong>Автономная AP.</strong> Хранит конфигурацию WLAN локально и связывает радио- и Ethernet-сегменты на L2. <strong>Беспроводной маршрутизатор</strong> сочетает точку, LAN-коммутатор и L3-шлюз, часто с NAT, DHCP и фильтрацией. В работе принцип инфраструктуры применяется в обоих офисах.</li>
+    <li><strong>Управляемая AP.</strong> Контроллер <strong>WLC</strong> централизует конфигурацию множества точек. <strong>CAPWAP</strong> описан IETF в RFC 5415, привязка к 802.11 — в RFC 5416. При split MAC функции распределены между точкой и контроллером. Для защиты управляющей связи применяется <strong>DTLS</strong>. Cisco <strong>FlexConnect</strong> позволяет филиальной точке, в зависимости от настройки, коммутировать часть трафика локально и продолжать локальную работу при потере доступа к контроллеру.</li>
+  </ul>
+  <h3>Путь запроса в этой работе</h3>
+  <ol>
+    <li>Ноутбук связан по Wi-Fi со своим офисным маршрутизатором. Для адреса сервера за пределами своей <code>/24</code> он передаёт пакет офисному шлюзу <code>.1</code>.</li>
+    <li>Шлюз применяет офисную политику приложений к исходящему трафику с выбранных LAN-IP. Разрешённый трафик уходит через WAN, и NAT сопоставляет внутренний обмен с внешним адресом офиса.</li>
+    <li>HQ Router получает пакет через общий WAN и маршрутизирует его в серверную <code>/29</code>. Ответ идёт через шлюз сервера и обратно к WAN-адресу офиса. NAT сопоставляет ответ с первоначальным клиентом.</li>
+  </ol>
+  <p><strong>DHCP.</strong> Начальная последовательность <strong>DORA</strong> состоит из Discover, Offer, Request и ACK. На этапе Discover WAN-клиент не знает свой адрес. Он отправляет запрос широковещательно, а HQ Router через <code>ip helper-address</code> передаёт его серверу. В поле <code>giaddr</code> указывается адрес интерфейса ретранслятора, по которому сервер выбирает пул <code>176.52.22.0/28</code>. Оба домашних роутера получают свои WAN-аренды независимо от статической настройки офисных ноутбуков.</p>
+  <p><strong>DNS, ICMP, HTTP и FTP проверяют разные вещи.</strong> DNS типа A возвращает IPv4 по имени, типичный запрос использует UDP/53, а DNS также поддерживает TCP/53. <code>ping</code> отправляет ICMP Echo Request и ждёт Echo Reply. HTTP в задании проверяется через TCP/80. FTP использует TCP/21 для управляющего соединения и отдельное соединение для передачи данных. Поэтому блокировка подключения к TCP/21 останавливает вход по FTP. Правило TCP/80 оставляет DNS и ICMP доступными.</p>
+</section>
+
+<section class="chapter" id="security">
+  <h2>Защита Wi-Fi и фильтрация</h2>
+  <div class="scroll" tabindex="0" role="region" aria-label="Сравнение механизмов защиты WLAN">
+  <table>
+    <thead><tr><th scope="col">Механизм</th><th scope="col">Что он обеспечивает</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Скрытый SSID</th><td>Имя сети не отображается при обычном пассивном поиске. Клиенту нужно знать SSID. Радиообмен открытой WLAN остаётся незашифрованным.</td></tr>
+      <tr><th scope="row">Белый список MAC</th><td>AP принимает ассоциацию станций из списка. MAC передаётся в заголовках, и идентификатор станции можно подделать. Криптографической защиты механизм не даёт.</td></tr>
+      <tr><th scope="row">WEP</th><td>Устаревшая защита на RC4. Из-за слабостей алгоритма и применения ключей непригодна для современных сетей.</td></tr>
+      <tr><th scope="row">WPA и TKIP</th><td>Переходный механизм, созданный для старого оборудования. TKIP также устарел.</td></tr>
+      <tr><th scope="row">WPA2-Personal / PSK</th><td>Станция и AP используют заранее известную общую фразу. В этой работе выбран AES-CCMP для защиты кадров. В GUI надпись <strong>AES</strong> обозначает соответствующий вариант шифрования.</td></tr>
+      <tr><th scope="row">WPA3-Personal</th><td>Использует SAE для согласования ключей на основе пароля и требует защищённых управляющих кадров (PMF). В работе модели настраиваются на WPA2 по заданию.</td></tr>
+      <tr><th scope="row">WPA2/WPA3-Enterprise</th><td>Обычно использует 802.1X и EAP для индивидуальной аутентификации. AP участвует как аутентификатор, RADIUS-сервер принимает решение о доступе и может обеспечивать AAA.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>AAA</strong> — authentication, authorization, accounting. Это проверка личности, определение разрешений и учёт действий. <strong>WPA2-PSK</strong> подходит для демонстрации общего ключа в небольшом офисе. Управлять индивидуальным доступом удобнее через Enterprise.</p>
+  <p>Основные риски радиоэфира — прослушивание, помехи, несанкционированные точки и подмена сети её имитацией. Защита строится на шифровании, проверке подлинности сети и клиента, контроле подключённых точек и мониторинге. Скрытый SSID и белый список в офисе 1 демонстрируют выбор доступных станций по правилам задания. В офисе 2 общая фраза и AES защищают беспроводной обмен. Фильтр HTTP/FTP отдельно управляет доступом к прикладным сервисам.</p>
+  <p class="mini">WPA2, AES-CCMP и 802.1X. <a href="https://www.cisco.com/c/en/us/support/docs/wireless-mobility/wireless-lan-wlan/67134-wpa2-config.html">Cisco · WPA2</a> · <a href="https://www.cisco.com/c/en/us/td/docs/wireless/controller/9800/technical-reference/c9800-best-practices.html">Cisco · WPA3, SAE и PMF</a></p>
+</section>
+
+<section class="chapter" id="questions">
+  <h2>Контрольные вопросы с ответами</h2>
+  <p class="lede">Попробуй ответить вслух, затем раскрой ответ и сверь формулировку.</p>
+  <details>
+    <summary>1. Какие есть стандарты Wi-Fi и как работает сеть?</summary>
+    <p>Wi-Fi строится на IEEE 802.11. 802.11b/g работают на 2.4 ГГц, a/ac — на 5 ГГц, n — на 2.4 и 5 ГГц, ax добавляет к возможностям предыдущих поколений OFDMA, а 6E расширяет Wi-Fi 6 на 6 ГГц. Клиент обнаруживает точку пассивным или активным сканированием, проходит аутентификацию и ассоциацию, затем использует IP. Для WPA2-PSK ключи устанавливаются после ассоциации.</p>
+  </details>
+  <details>
+    <summary>2. Какие методы доступа к среде применяются?</summary>
+    <p>Обычный распределённый доступ DCF использует CSMA/CA. Станция проверяет эфир, ждёт нужный интервал и при конкуренции отсчитывает случайный backoff. После передачи одноадресного кадра ждёт ACK. RTS/CTS помогает при скрытых узлах. PCF опрашивает станции, EDCA даёт трафику разных категорий разные параметры конкуренции.</p>
+  </details>
+  <details>
+    <summary>3. Чем отличаются слот и межкадровый интервал?</summary>
+    <p>Слот — шаг отсчёта случайного ожидания. IFS — пауза перед определённым типом передачи. SIFS используют для быстрых ответов, например ACK. DIFS используют при DCF. <code>DIFS = SIFS + 2 × SlotTime</code>. При 802.11b из <code>10 мкс</code> и двух слотов по <code>20 мкс</code> получается <code>50 мкс</code>.</p>
+  </details>
+  <details>
+    <summary>4. Какие режимы есть и какой используется в ЛР?</summary>
+    <p>В Infrastructure станции работают через AP. Один базовый набор с точкой — BSS. Связанные BSS могут образовывать ESS. В Ad hoc станции связываются напрямую и образуют IBSS. В обоих офисах лабораторной используется Infrastructure, роль точек выполняют офисные маршрутизаторы.</p>
+  </details>
+  <details>
+    <summary>5. Какие методы защиты Wi-Fi существуют?</summary>
+    <p>Скрытие SSID уменьшает видимость названия, а белый список MAC ограничивает ассоциацию по идентификатору. Шифрование и проверку доступа обеспечивают WPA2/WPA3. WPA2-Personal с AES-CCMP использует общую фразу, WPA3-Personal использует SAE. В Enterprise применяют 802.1X/EAP и RADIUS. WEP и WPA/TKIP устарели. В лабораторной отдельно настроены правила прикладного доступа к TCP/21 и TCP/80.</p>
+  </details>
+</section>
+
+<footer class="chapter sources" id="sources">
+  <h2>Источники</h2>
+  <ul>
+    <li>Задание, исходный план сети, адресация и вопросы, с. 2–6. <a href="Методические_указания_по_лабораторной_работе_5_26.pdf">Методические указания к ЛР5</a></li>
+    <li>Устройства, вкладки и исходные настройки проверены в Cisco Packet Tracer 9.0.1. <a href="ЛР5_Настройка%20WLAN.pkt">Исходный проект ЛР5</a></li>
+    <li>Группа, вариант, написание имени и сайт «Калькулятор комет». <a href="../Лаб4/Сети_ЛР4_Фролов.docx">Отчёт ЛР4</a> · <a href="../Лаб4/LR4_var22.pkt">Проект ЛР4 с сайтом</a></li>
+    <li>Встроенная справка Packet Tracer 9.0.1, разделы <strong>Configuring Devices</strong> и справка по GUI WRT300N и Home Router.</li>
+    <li>Ретрансляция DHCP через интерфейс IOS. <a href="https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/ipaddr_dhcp/configuration/12-4/dhcp-12-4-book/config-dhcp-relay-agent.html">Cisco IOS DHCP Relay Agent</a> · <a href="https://www.rfc-editor.org/rfc/rfc2131">RFC 2131</a></li>
+    <li>Протокол управления точками и его привязка к 802.11. <a href="https://www.rfc-editor.org/rfc/rfc5415">RFC 5415</a> · <a href="https://www.rfc-editor.org/rfc/rfc5416">RFC 5416</a></li>
+  </ul>
+  <p><a href="#top">↑ К началу</a></p>
+</footer>
+</main>
+</div>
+<script>
+  for (const panel of document.querySelectorAll(".commands")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = "Копировать";
+    panel.append(button);
+    button.addEventListener("click", async () => {
+      const code = panel.querySelector("code");
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        button.textContent = "Скопировано";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = "Ctrl+C";
+      }
+    });
+  }
+  for (const box of document.querySelectorAll(".capture input")) {
+    const key = "wlan-lab5-var22-" + box.id;
+    try {
+      box.checked = localStorage.getItem(key) === "1";
+      box.addEventListener("change", () => {
+        try { localStorage.setItem(key, box.checked ? "1" : "0"); } catch {}
+      });
+    } catch {}
+  }
+  let printDetails = [];
+  window.addEventListener("beforeprint", () => {
+    printDetails = [...document.querySelectorAll("details:not([open])")];
+    for (const detail of printDetails) detail.open = true;
+  });
+  window.addEventListener("afterprint", () => {
+    for (const detail of printDetails) detail.open = false;
+    printDetails = [];
+  });
+</script>
+</body>
+</html>
